@@ -1015,6 +1015,31 @@
   renderHistory();
   refresh();
   draw();
+
+  // ===== auto-load hosted samples =====
+const SAMPLE_URLS = {
+  main:   'mainBeat_final.mp3',   // beats 1-3
+  accent: 'beat4_final.mp3'       // beat 4 accent
+};
+async function loadFromUrl(url, key, nameEl, dropEl){
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(res.status);
+    makeCtx();
+    const buf = await audioCtx.decodeAudioData(await res.arrayBuffer());
+    buffers[key] = buf;
+    nameEl.textContent = url.split('/').pop();
+    nameEl.classList.remove('empty');
+    dropEl.classList.add('loaded');
+    document.getElementById('footStat').textContent = 'CUSTOM SAMPLES ACTIVE · INTERNAL VOICE CUES';
+  }catch(e){
+    console.warn('Hosted sample failed, using synth:', url, e);
+  }
+}
+loadFromUrl(SAMPLE_URLS.main,   'main',   document.getElementById('nameMain'),   document.getElementById('dropMain'));
+loadFromUrl(SAMPLE_URLS.accent, 'accent', document.getElementById('nameAccent'), document.getElementById('dropAccent'));
+
+  
 })();
 </script>
 </body>
